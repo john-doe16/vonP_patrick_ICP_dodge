@@ -319,7 +319,6 @@ class Player(Sprite):
     def animate(self):
         now = pg.time.get_ticks()
 
-
         if not self.jumping and not self.moving:
             if now - self.last_update > 350:
                 # when show nedxt frame
@@ -329,6 +328,7 @@ class Player(Sprite):
                 self.image = self.standing_frames[self.current_frame]                
                 self.rect = self.image.get_rect()
                 self.rect.bottom = bottom
+
             elif self.moving:
                 if now - self.last_update > 350:
                     self.last_update = now
@@ -339,7 +339,7 @@ class Player(Sprite):
                     self.rect.bottom = bottom
 
     def damage(self):
-        if self.invincibility:
+        if self.invincibility: # Slightly useless
             return
         self.lives -= 1
         if len(self.game.all_ui.sprites()) > 1:
@@ -368,7 +368,6 @@ class Player(Sprite):
 
         self.acc.x += self.vel.x * self.cofric
         self.acc.y += self.vel.y * self.cofric
-
         self.vel += self.acc
 
         # Check walls on each axis.
@@ -386,6 +385,7 @@ class Player(Sprite):
         # Clamp the player position to prevent them from leaving the screen
         self.hit_rect.clamp_ip(screen_rect)
 
+        # Recent the player. 
         if self.hit_rect.centerx != before[0]:
             self.pos.x = self.hit_rect.centerx
             self.vel.x = 0
@@ -411,7 +411,7 @@ class Player(Sprite):
             self.game.coins += 1
             self.game.pickup_snd.play()
 
-
+        # Find current tile, calculated after wall repositions.
         col = floor(self.pos.x / TILESIZE)
         row = floor(self.pos.y / TILESIZE)
         if row in self.game.map.data and col in self.game.map.data[row]:
@@ -420,6 +420,7 @@ class Player(Sprite):
             self.current_tile = None
 
 
+## Uselss? Might use enemy for bosses
 class Boss(Sprite):
     SCALE = 1.0
 
@@ -445,7 +446,7 @@ class Boss(Sprite):
     def update(self):
         self.hit_rect.center = self.rect.center
 
-        
+## Not Friend
 class Enemy(Sprite):
     SCALE = 1.0
 
@@ -461,6 +462,7 @@ class Enemy(Sprite):
         self.scale = get_sprite_scale(self)
         # Sprite and size defs
 
+        # Define sprite
         self.spritesheet = Spritesheet(path.join(self.game.img_dir,"enemy_sprite_sheet.png"))
         self.original_image = self.spritesheet.get_image(0,0,TILESIZE,TILESIZE)
         self.image = self.spritesheet.get_image(0,0,TILESIZE,TILESIZE)
@@ -500,7 +502,7 @@ class Enemy(Sprite):
         self.hit_time = self.current_frame
 
         self.image = self.original_image.copy()
-        self.image.fill((255, 255, 255), special_flags=pg.BLEND_RGB_MAX)
+        self.image.fill((255, 255, 255), special_flags=pg.BLEND_RGB_MAX) # Turns the sprite white when hit.
 
         if self.health <= 0:
             Particle(self.game,self.rect.centerx,self.rect.centery,"Expand")
@@ -509,6 +511,7 @@ class Enemy(Sprite):
                 Coin(self.game, self.rect.x + randint(-35, 35), self.rect.y + randint(-35, 35), 0.5, 0.5)
             self.kill()
 
+    # Moves based off a sin wave, sadly
     def move_pattern(self):
         self.movement_cooldown.ticking()
         pattern_time = self.movement_cooldown.delta / 4000 + self.pattern_off
