@@ -27,9 +27,10 @@ PLAYER_HIT_RECT = pg.Rect(0,0, TILESIZE - 20, TILESIZE - 20)
 ENEMY_HIT_RECT = pg.Rect(0,0, TILESIZE - 5, TILESIZE - 5)
 
 KEYBINDS = {
-    "MoveUp" : pg.K_w,
-    "MoveDown" : pg.K_s,
-    "MoveLeft" : pg.K_a,
-    "MoveRight" : pg.K_d,
-    "Shoot" : pg.K_z
+    "MoveUp" : pg.K_UP,
+    "MoveDown" : pg.K_DOWN,
+    "MoveLeft" : pg.K_LEFT,
+    "MoveRight" : pg.K_RIGHT,
+    "Shoot" : pg.K_z,
+    "Bomb" : pg.K_x
 }

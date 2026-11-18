@@ -146,6 +146,10 @@ class Particle(Sprite):
             self.LIFETIME = 0.25
             self.size_goal = 1.1
             self.alpha_goal = 0
+        if params != None:
+            self.spritesheet = Spritesheet(path.join(self.game.img_dir,params[0]))
+            self.size_goal *= params[1]
+
 
         # Scale and define the image
         self.scale = get_sprite_scale(self)
@@ -341,9 +345,12 @@ class Player(Sprite):
     def damage(self):
         if self.invincibility: # Slightly useless
             return
+
         self.lives -= 1
+
         if len(self.game.all_ui.sprites()) > 1:
             self.game.blank()
+            Particle(self.game,self.rect.centerx,self.rect.centery,"Expand",["broken_heart.png",2.6])
             self.game.hit_snd.play()
             self.game.all_ui.sprites()[-1].kill()
             self.invincibility = True
@@ -511,7 +518,7 @@ class Enemy(Sprite):
                 Coin(self.game, self.rect.x + randint(-35, 35), self.rect.y + randint(-35, 35), 0.5, 0.5)
             self.kill()
 
-    # Moves based off a sin wave, sadly
+    # Moves based off a sin wave
     def move_pattern(self):
         self.movement_cooldown.ticking()
         pattern_time = self.movement_cooldown.delta / 4000 + self.pattern_off

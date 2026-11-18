@@ -35,6 +35,7 @@ class Game:
         self.screen = pg.display.set_mode((0, 0), pg.FULLSCREEN)
         self.width, self.height = self.screen.get_size()
         self.width, self.height = self.screen.get_size()
+        self.wallpaper = pg.transform.scale (  pg.image.load("images/background.png"),(self.width,self.height)  )
 
         self.clock = pg.time.Clock()
 
@@ -58,9 +59,9 @@ class Game:
         self.snd_dir = path.join(self.game_dir,'sounds')
         def sound(filepath): return pg.mixer.Sound(path.join(self.snd_dir,filepath))
 
-        self.pickup_snd = sound('coin.wave')
-        self.shoot_snd = sound('shoot.wave')
-        self.death_snd = sound('explosion.wave')
+        self.pickup_snd = sound('coin.wav')
+        self.shoot_snd = sound('shoot.wav')
+        self.death_snd = sound('explosion.wav')
         self.hit_snd = sound('player_hit.wav')
         self.background_music = path.join(self.snd_dir,'bg_music.wav')
 
@@ -164,6 +165,7 @@ class Game:
     # Draw the current screen
     def draw(self):
         self.screen.fill(BLACK)
+        self.screen.blit(self.wallpaper,(0,0))
         self.all_sprites.draw(self.screen)
         self.draw_text("FPS: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/ 2, HEIGHT / 4)
         self.draw_text(f"Points: {self.coins}", 24, WHITE, WIDTH/ 2, HEIGHT / 9)
