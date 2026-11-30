@@ -25,17 +25,17 @@ from settings import *
 from sprites import *
 from EnemyDefs import *
 from utils import *
+from fire import Fire
 
 # The Game class is a blueprint for the entire game.
 class Game:
+
     def __init__(self):
 
         pg.init()
         pg.mixer.init()
-        self.screen = pg.display.set_mode((0, 0), pg.FULLSCREEN)
+        self.screen = pg.display.set_mode((WIDTH, HEIGHT), pg.SCALED | pg.FULLSCREEN)
         self.width, self.height = self.screen.get_size()
-        self.width, self.height = self.screen.get_size()
-        self.wallpaper = pg.transform.scale (  pg.image.load("images/background.png"),(self.width,self.height)  )
 
         self.clock = pg.time.Clock()
 
@@ -46,6 +46,8 @@ class Game:
         self.coins = 0
 
         self.dt = self.clock.tick(FPS) / 1000
+        self.font_name = pg.font.match_font('arial')
+        self.font = pg.font.Font(self.font_name,24)
 
 
     # Load relevent data like maps and sound.
@@ -53,6 +55,8 @@ class Game:
         self.game_dir = path.dirname(__file__)
         self.game_save_file = path.join(self.game_dir, "SaveFile.txt")
         self.img_dir = path.join(self.game_dir, 'images')
+        background = pg.image.load(path.join(self.img_dir, "background.png")).convert()
+        self.wallpaper = pg.transform.scale(background, (self.width, self.height))
         self.map = Map(path.join(self.game_dir,map))
 
         # sound handling #
@@ -95,33 +99,23 @@ class Game:
         self.all_tiles = pg.sprite.Group()
         self.all_ui = pg.sprite.Group()
 
-        # Assign tiles to positions.
-        for row , tiles in enumerate(self.map.data):
-            for col, tile in enumerate(tiles):
-                if tile == '1':
-                    Wall(self,col,row,1,1)
-                if tile == "C":
-                    self.coin = Coin(self, col,row,0.5,0.5)
-                if tile == "I":
-                    f = TileSurface(self,col,row)
-                    f.set_varient("ice")
-        for row , tiles in enumerate(self.map.data):
-            for col, tile in enumerate(tiles):
-                if tile == "P":
-                    self.player = Player( self, col,row)
-                if tile == "E":
-                    self.enemy = Enemy( self, col, row,FAIRY)
-                
+        SCALE = 8
+        self.fire = Fire(self.width // SCALE, self.height // SCALE, SCALE, reach=0.9)
 
+        self.player = Player( self, self.screen.get_rect().centerx, self.screen.get_rect().centery - self.screen.get_rect().centery/2)
+
+        ## Placeholder for spawning enemies.
+        for i in range(5):
+            self.enemy = Enemy (self, self.screen.get_rect().centerx, self.screen.get_rect().centery + randint(-75,75) - 300,"" )
+
+        crow = Boss(self,self.screen.get_rect().centerx, self.screen.get_rect().centery,CROW)
 
         pg.mixer.music.load(self.background_music)
         pg.mixer.music.play(loops=-1)
 
     #  draw text on the screen somewhere
     def draw_text(self, text, size, color, x, y):
-        font_name = pg.font.match_font('arial')
-        font = pg.font.Font(font_name,size)
-        text_surface = font.render(text, True, color)
+        text_surface = self.font.render(text, True, color)
         text_rect = text_surface.get_rect()
         text_rect.midtop = (x,y)
         self.screen.blit(text_surface, text_rect)
@@ -161,15 +155,20 @@ class Game:
     def update(self):
         self.all_sprites.update()
         self.all_coins.update()
+        self.fire.update(self.dt)
 
     # Draw the current screen
     def draw(self):
         self.screen.fill(BLACK)
-        self.screen.blit(self.wallpaper,(0,0))
+        self.screen.blit(self.wallpaper, (0, 0))
+        self.fire.draw(self.screen, (0, 0))
         self.all_sprites.draw(self.screen)
+        self.all_sprites.draw(self.screen)
+
         self.draw_text("FPS: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/ 2, HEIGHT / 4)
         self.draw_text(f"Points: {self.coins}", 24, WHITE, WIDTH/ 2, HEIGHT / 9)
         self.draw_text(f"Highscore: {self.highscore}", 24, WHITE, WIDTH/ 2, HEIGHT / 13)
+        
         pg.display.flip()
 
 if __name__ == "__main__": #mc
