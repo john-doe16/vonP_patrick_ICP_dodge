@@ -10,12 +10,14 @@ FAIRY = {
 
 CROW = {
     "Health" : 1000,
-    "Speed" : 5,
-    "Damage" : 10,
-    "Amount" : 20,
     "Pattern" : "Figure8",
     "PatternSpeed" : 0.6,
-    "ShotPattern" : "Fan",
-    "ShotArgs" : {"count": 5, "speed": 100},
-    "ShotInterval" : 750,
+    "Phases" : {
+        1 : {
+            # count=12, speed=150, offset=0, spacing=15, speed_step=0)
+            "ShotPattern" : "Cross",
+            "ShotArgs" : {"count": 30, "speed": 75},
+            "ShotInterval" : 1300
+        },
+    }
 }

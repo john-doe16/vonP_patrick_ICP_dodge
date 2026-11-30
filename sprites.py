@@ -356,6 +356,7 @@ class Boss(Sprite):
         self.x,self.y = x,y
         self.t = 0
         self.health = 1000
+        self.phase = 1
 
         self.scale = get_sprite_scale(self)
         self.boss_type = boss_type
@@ -375,9 +376,9 @@ class Boss(Sprite):
         self.pattern_args = boss_type.get("PatternArgs", {})
         self.pattern_speed = boss_type.get("PatternSpeed", 1)
 
-        self.shot_pattern = SHOT_PATTERNS[boss_type["ShotPattern"]]
-        self.shot_args = boss_type.get("ShotArgs", {})
-        self.shot_interval = boss_type["ShotInterval"]
+        self.shot_pattern = SHOT_PATTERNS[boss_type["Phases"][self.phase]["ShotPattern"]]
+        self.shot_args = boss_type["Phases"][self.phase].get("ShotArgs", {})
+        self.shot_interval = boss_type["Phases"][self.phase]["ShotInterval"]
 
         self.shoot_cooldown = Cooldown(1)
         self.last_shot = pg.time.get_ticks()
@@ -386,7 +387,7 @@ class Boss(Sprite):
         self.shoot_cooldown.ticking()
         if self.shoot_cooldown.current_time - self.last_shot >= self.shot_interval:
             for angle, speed in self.shot_pattern(**self.shot_args):
-                EnemyProjectile(self.game, self.pos.x, self.pos.y, angle, speed)
+                EnemyProjectile(self.game, self.pos.x, self.pos.y, angle, speed,"Projectile2.png",.8)
             self.last_shot = self.shoot_cooldown.current_time
 
     def update(self):
@@ -582,7 +583,8 @@ class Heart(Sprite):
 class EnemyProjectile(Sprite):
     SCALE = 0.5
 
-    def __init__(self,game,x,y ,angle,speed):
+    def __init__(self,game,x,y,angle,speed,spriteN="Projectile1.png",spritescale=SCALE):
+        self.SCALE = spritescale
 
         self.game = game
         self.groups = game.all_sprites, game.projectiles
@@ -599,7 +601,7 @@ class EnemyProjectile(Sprite):
         self.speed = speed
 
         size = max(1, round(TILESIZE * self.scale))
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir,"Projectile1.png"))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir,spriteN))
         self.image = self.spritesheet.get_image(0,0,TILESIZE,TILESIZE)
         self.image = scale_sprite_image(self.image, self.scale)
         self.image.set_colorkey((0,0,0))
