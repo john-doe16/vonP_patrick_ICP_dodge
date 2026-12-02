@@ -20,7 +20,7 @@ BLACK = (0,0,0)
 YELLOW = (255,255,0)
 
 FIRE_BRIGHTNESS = 0.6
-FIRE_COLOR = "blue"
+FIRE_COLOR = "RED"
 FIRE_COLORS = {
     "red":    (0, 1, 2),
     "blue":   (2, 1, 0),
@@ -32,18 +32,6 @@ FIRE_COLORS = {
 # Player Settings
 PLAYER_SPEED = 300
 PLAYER_ACC = 30
-
-        # if self.part_type == "Expand":
-        #     self.image_name = "Wave1.png"
-        #     self.LIFETIME = 0.5
-        #     self.size_goal = 1.3
-        #     self.alpha_goal = 0
-        # if self.part_type == "Coin":
-        #     self.image_name = "coin.png"
-        #     self.spritesheet = Spritesheet(path.join(self.game.img_dir,"coin.png"))
-        #     self.LIFETIME = 0.25
-        #     self.size_goal = 1.1
-        #     self.alpha_goal = 0
 
 PARTICLE_DEFS = {
     "Expand" : {
@@ -69,5 +57,6 @@ KEYBINDS = {
     "MoveLeft" : pg.K_LEFT,
     "MoveRight" : pg.K_RIGHT,
     "Shoot" : pg.K_z,
-    "Bomb" : pg.K_x
+    "Bomb" : pg.K_x,
+    "BulletTime" : pg.K_LSHIFT
 }

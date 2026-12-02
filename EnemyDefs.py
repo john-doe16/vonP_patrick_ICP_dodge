@@ -15,8 +15,8 @@ CROW = {
     "Phases" : {
         1 : {
             # count=12, speed=150, offset=0, spacing=15, speed_step=0)
-            "ShotPattern" : "Cross",
-            "ShotArgs" : {"count": 30, "speed": 75},
+            "ShotPattern" : "Ring",
+            "ShotArgs" : {"count": 15, "speed": 300, "delay" : 40},
             "ShotInterval" : 1300
         },
     }

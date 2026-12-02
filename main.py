@@ -105,7 +105,7 @@ class Game:
         self.player = Player( self, self.screen.get_rect().centerx, self.screen.get_rect().centery - self.screen.get_rect().centery/2)
 
         ## Placeholder for spawning enemies.
-        for i in range(5):
+        for i in range(0):
             self.enemy = Enemy (self, self.screen.get_rect().centerx, self.screen.get_rect().centery + randint(-75,75) - 300,"" )
 
         crow = Boss(self,self.screen.get_rect().centerx, self.screen.get_rect().centery,CROW)

@@ -110,9 +110,6 @@ class Particle(Sprite):
         self.size_goal = False
         self.alpha_goal = 0
 
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir,"Wave1.png"))
-        self.image_name = "Wave1.png"
-
         # Various particle types, Switch maybe for future?
         self.image_name = params["Image"]
         self.LIFETIME = params["Lifetime"]
@@ -121,7 +118,13 @@ class Particle(Sprite):
 
         # Scale and define the image
         self.scale = get_sprite_scale(self)
-        _, self.original_image, self.image, self.rect = create_sprite(self.game,self.SCALE,self.image_name)
+        self.original_image = pg.image.load(
+            path.join(self.game.img_dir, self.image_name)
+        ).convert()
+        self.original_image.set_colorkey((0,0,0))
+        self.image = scale_sprite_image(self.original_image, self.SCALE)
+        self.image.set_colorkey((0,0,0))
+        self.rect = self.image.get_rect()
 
         # Relevant initialization
         self.age = 0
@@ -206,6 +209,7 @@ class Player(Sprite):
         self.total_shots = 0
         self.lives = 5
         self.invincibility = False
+        self.BulletTime = False
 
         for i in range(self.lives):
             Heart(self.game, 15 + (i * TILESIZE), 15)
@@ -219,7 +223,7 @@ class Player(Sprite):
         self.vel = vec(0,0)
         self.acc = vec(0,0)
         self.pos = vec(x,y)
-        self.cofric = -0.1
+        self.cofric = - 0.1
         self.current_tile = None
 
         # Hitbox code 
@@ -264,6 +268,7 @@ class Player(Sprite):
             self.acc.y = -PLAYER_ACC
         if keys[KEYBINDS["MoveDown"]]:
             self.acc.y = PLAYER_ACC
+        self.BulletTime = keys[KEYBINDS["BulletTime"]]
 
         if keys[KEYBINDS["Shoot"]]:
             delta = self.countdown.current_time - self.last_shot
@@ -304,7 +309,10 @@ class Player(Sprite):
 
         self.acc.x += self.vel.x * self.cofric
         self.acc.y += self.vel.y * self.cofric
-        self.vel += self.acc
+        if self.BulletTime:
+            self.vel += self.acc / 4
+        else:
+            self.vel += self.acc
 
         # Check walls on each axis.
         self.pos.x += (self.vel.x + 0.5 * self.acc.x) * self.game.dt
@@ -376,19 +384,52 @@ class Boss(Sprite):
         self.pattern_args = boss_type.get("PatternArgs", {})
         self.pattern_speed = boss_type.get("PatternSpeed", 1)
 
-        self.shot_pattern = SHOT_PATTERNS[boss_type["Phases"][self.phase]["ShotPattern"]]
+        self.shot_name = boss_type["Phases"][self.phase]["ShotPattern"]
+        self.shot_pattern = SHOT_PATTERNS[self.shot_name]
+        self.volley = 0
+        self.shot_queue = []
         self.shot_args = boss_type["Phases"][self.phase].get("ShotArgs", {})
         self.shot_interval = boss_type["Phases"][self.phase]["ShotInterval"]
 
         self.shoot_cooldown = Cooldown(1)
         self.last_shot = pg.time.get_ticks()
+        self.rain_cooldown = Cooldown(150)
+
+        params = PARTICLE_DEFS["Expand"].copy()
+        params["Size"] = 2.6
+        params["Image"] = "SpellCircle.png"
+        params["Lifetime"] = 2
+        Particle(self.game,x,y,params)
 
     def shoot(self):
         self.shoot_cooldown.ticking()
         if self.shoot_cooldown.current_time - self.last_shot >= self.shot_interval:
-            for angle, speed in self.shot_pattern(**self.shot_args):
-                EnemyProjectile(self.game, self.pos.x, self.pos.y, angle, speed,"Projectile2.png",.8)
+            args = self.shot_args.copy()
+
+            if self.shot_name in ("AimedFan", "AimedVolley"):
+                to_player = self.game.player.pos - self.pos
+                args["aim"] = math.degrees(math.atan2(to_player.y, to_player.x))
+            if self.shot_name in ("Spiral", "AlternatingFan"):
+                args["volley"] = self.volley
+
+            for angle, speed, *delay in self.shot_pattern(**args):
+                wait = delay[0] if delay else 0
+                self.shot_queue.append((self.shoot_cooldown.current_time + wait, angle, speed))
+            self.volley += 1
             self.last_shot = self.shoot_cooldown.current_time
+
+        # Fire every queued bullet whose time has come.
+        for shot in self.shot_queue.copy():
+            fire_time, angle, speed = shot
+            if self.shoot_cooldown.current_time >= fire_time:
+                EnemyProjectile(self.game, self.pos.x, self.pos.y, angle, speed,"Projectile2.png",.8)
+                self.shot_queue.remove(shot)
+
+        # Drop rain with a delay.
+        self.rain_cooldown.ticking()
+        if self.rain_cooldown.delta >= 1:
+            EnemyProjectile(self.game, randint(0,WIDTH), 0, -90, -200,"raindrop.png",.8,accel=1.5)
+            self.rain_cooldown.event_time = self.rain_cooldown.current_time
 
     def update(self):
         self.t += self.game.dt * self.pattern_speed
@@ -482,7 +523,7 @@ class Enemy(Sprite):
 
         if self.shoot_cooldown.current_time - self.last_shot >= 150 + randint(-50, 50):
             for i in range(20):
-                proj = EnemyProjectile(self.game,self.pos.x,self.pos.y ,45+i*20,150)
+                proj = EnemyProjectile(self.game,self.pos.x,self.pos.y ,45+i*18,150)
 
             self.last_shot = self.shoot_cooldown.current_time
 
@@ -583,7 +624,7 @@ class Heart(Sprite):
 class EnemyProjectile(Sprite):
     SCALE = 0.5
 
-    def __init__(self,game,x,y,angle,speed,spriteN="Projectile1.png",spritescale=SCALE):
+    def __init__(self,game,x,y,angle,speed,spriteN="Projectile1.png",spritescale=SCALE,accel=1):
         self.SCALE = spritescale
 
         self.game = game
@@ -599,6 +640,7 @@ class EnemyProjectile(Sprite):
 
         self.angle = math.radians(angle)
         self.speed = speed
+        self.accel = accel
 
         size = max(1, round(TILESIZE * self.scale))
         self.spritesheet = Spritesheet(path.join(self.game.img_dir,spriteN))
@@ -606,15 +648,16 @@ class EnemyProjectile(Sprite):
         self.image = scale_sprite_image(self.image, self.scale)
         self.image.set_colorkey((0,0,0))
         self.rect = self.image.get_rect()
+        self.rect.center = (self.x, self.y)
 
         self.hit_rect = self.rect
 
     def update(self):
+        self.speed *= self.accel ** self.game.dt
         self.x += math.cos(self.angle) * self.speed * self.game.dt
         self.y += math.sin(self.angle) * self.speed * self.game.dt
 
-        self.rect.x = self.x
-        self.rect.y = self.y
+        self.rect.center = (self.x, self.y)
 
         if self.rect.colliderect(self.game.player.hit_rect):
             self.hit()
