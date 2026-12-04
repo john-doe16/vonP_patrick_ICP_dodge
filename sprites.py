@@ -61,34 +61,6 @@ def create_sprite(game,scale,image):
     image.set_colorkey((0,0,0))
     rect = image.get_rect()
     return spritesheet,original_image,image,rect
-    SCALE = 1.0
-
-    def __init__ (self, game, x,y):
-
-        self.game = game
-        self.groups = game.all_sprites, game.all_tiles
-        Sprite.__init__(self, self.groups)
-
-        self.scale = get_sprite_scale(self)
-        size = max(1, round(TILESIZE * self.scale))
-        self.image = pg.Surface((size, size))
-        self.image.fill( BLUE )
-        self.rect = self.image.get_rect()
-        self.varient = None
-
-        self.x, self.y = x,y
-
-        self.x = x * TILESIZE
-        self.y = y *  TILESIZE
-
-    def update (self):
-        self.rect.x = self.x
-        self.rect.y = self.y
-
-    def set_varient (self,varient):
-        self.varient = varient
-        if varient == "ice":
-            self.image.fill(CYAN)
 
 # Repeated spawned particles
 class Particle(Sprite):
@@ -418,14 +390,12 @@ class Boss(Sprite):
             self.volley += 1
             self.last_shot = self.shoot_cooldown.current_time
 
-        # Fire every queued bullet whose time has come.
         for shot in self.shot_queue.copy():
             fire_time, angle, speed = shot
             if self.shoot_cooldown.current_time >= fire_time:
                 EnemyProjectile(self.game, self.pos.x, self.pos.y, angle, speed,"Projectile2.png",.8)
                 self.shot_queue.remove(shot)
 
-        # Drop rain with a delay.
         self.rain_cooldown.ticking()
         if self.rain_cooldown.delta >= 1:
             EnemyProjectile(self.game, randint(0,WIDTH), 0, -90, -200,"raindrop.png",.8,accel=1.5)
@@ -433,7 +403,6 @@ class Boss(Sprite):
 
     def update(self):
         self.t += self.game.dt * self.pattern_speed
-        # refer to function for movement patterns
         self.pos = self.center - vec(0,self.center.y/2) + self.pattern(self.t, **self.pattern_args)
         self.rect.center = self.pos
         self.hit_rect.center = self.rect.center

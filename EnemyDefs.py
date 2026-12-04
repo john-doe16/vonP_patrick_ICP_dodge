@@ -16,7 +16,7 @@ CROW = {
         1 : {
             # count=12, speed=150, offset=0, spacing=15, speed_step=0)
             "ShotPattern" : "Ring",
-            "ShotArgs" : {"count": 15, "speed": 300, "delay" : 40},
+            "ShotArgs" : {"count": 15, "speed": 100},
             "ShotInterval" : 1300
         },
     }

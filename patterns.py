@@ -2,6 +2,8 @@ import math
 from random import uniform
 from pygame.math import Vector2 as vec
 
+# AI assisted patterns development and math. 
+
 def circle(t, r=100):
     return vec(r * math.cos(t), r * math.sin(t))
 
@@ -29,7 +31,7 @@ def double_ring(count=20, speed=150, offset=0, separation=None):
     if count <= 0:
         return []
     if separation is None:
-        separation = 180 / count # Half a gap, so the rings don't overlap
+        separation = 180 / count 
     first = ring(count, speed, offset)
     second = ring(count, speed, offset + separation)
     return first + second
@@ -43,7 +45,6 @@ def cross(count=4, speed=150, offset=0):
         angles.append((offset + step * i, speed))
     return angles
 
-# Turns a bit further each volley.
 def spiral(count=12, speed=150, offset=0, spacing=15, speed_step=0, volley=0, turn=10):
     if count <= 0:
         return []
