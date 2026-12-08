@@ -14,9 +14,13 @@ CROW = {
     "PatternSpeed" : 0.6,
     "Phases" : {
         1 : {
-            # count=12, speed=150, offset=0, spacing=15, speed_step=0)
             "ShotPattern" : "Ring",
-            "ShotArgs" : {"count": 15, "speed": 100},
+            "ShotArgs" : {"count": 10, "speed": 100},
+            "ShotInterval" : 1300
+        },
+        2 : {
+            "ShotPattern" : "Fan",
+            "ShotArgs" : {"count": 5, "speed": 100},
             "ShotInterval" : 1300
         },
     }

@@ -365,13 +365,12 @@ class Boss(Sprite):
 
         self.shoot_cooldown = Cooldown(1)
         self.last_shot = pg.time.get_ticks()
-        self.rain_cooldown = Cooldown(150)
+        self.rain_cooldown = Cooldown(200)
+        self.phase_cooldown = Cooldown(5000)
+        self.phase_cooldown.ticking()
+        self.phase_cooldown.event_time = self.phase_cooldown.current_time
 
-        params = PARTICLE_DEFS["Expand"].copy()
-        params["Size"] = 2.6
-        params["Image"] = "SpellCircle.png"
-        params["Lifetime"] = 2
-        Particle(self.game,x,y,params)
+
 
     def shoot(self):
         self.shoot_cooldown.ticking()
@@ -396,12 +395,33 @@ class Boss(Sprite):
                 EnemyProjectile(self.game, self.pos.x, self.pos.y, angle, speed,"Projectile2.png",.8)
                 self.shot_queue.remove(shot)
 
-        self.rain_cooldown.ticking()
+
         if self.rain_cooldown.delta >= 1:
-            EnemyProjectile(self.game, randint(0,WIDTH), 0, -90, -200,"raindrop.png",.8,accel=1.5)
+            EnemyProjectile(self.game, randint(0,WIDTH), 0, -90, -100,"raindrop.png",.8,accel=1.5)
             self.rain_cooldown.event_time = self.rain_cooldown.current_time
 
     def update(self):
+        self.rain_cooldown.ticking()
+        self.phase_cooldown.ticking()
+        if self.phase_cooldown.delta >= 1:
+            self.phase += 1
+            params = PARTICLE_DEFS["Expand"].copy()
+            params["Size"] = 2.6
+            params["Image"] = "SpellCircle.png"
+            params["Lifetime"] = 2
+            Particle(self.game,self.rect.x,self.rect.y,params)
+            if self.phase > len(self.boss_type["Phases"]):
+                self.phase = 1
+            print("pattern change",self.phase)
+
+            self.shot_name = self.boss_type["Phases"][self.phase]["ShotPattern"]
+            self.shot_pattern = SHOT_PATTERNS[self.shot_name]
+            self.volley = 0
+            self.shot_queue = []
+            self.shot_args = self.boss_type["Phases"][self.phase].get("ShotArgs", {})
+            self.shot_interval = self.boss_type["Phases"][self.phase]["ShotInterval"]
+            self.phase_cooldown.event_time = self.phase_cooldown.current_time
+
         self.t += self.game.dt * self.pattern_speed
         self.pos = self.center - vec(0,self.center.y/2) + self.pattern(self.t, **self.pattern_args)
         self.rect.center = self.pos
