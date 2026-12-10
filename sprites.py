@@ -429,6 +429,7 @@ class Boss(Sprite):
         self.shoot()
 
         if self.health <= 0:
+            self.game.enemies_left -= 1
             self.kill()
 
     def damage(self):
@@ -482,6 +483,7 @@ class Enemy(Sprite):
         self.game.death_snd.play()
         for i in range(5):
             Coin(self.game, self.rect.x + randint(-35, 35), self.rect.y + randint(-35, 35), 0.5, 0.5)
+        self.game.enemies_left -= 1
         self.kill()
 
     def damage(self):

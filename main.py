@@ -26,6 +26,7 @@ from sprites import *
 from EnemyDefs import *
 from utils import *
 from fire import Fire
+from levels import *
 
 # The Game class is a blueprint for the entire game.
 class Game:
@@ -44,6 +45,7 @@ class Game:
 
         self.highscore = 0
         self.coins = 0
+        self.enemies_left = 0
 
         self.dt = self.clock.tick(FPS) / 1000
         self.font_name = pg.font.match_font('arial')
@@ -105,10 +107,12 @@ class Game:
         self.player = Player( self, self.screen.get_rect().centerx, self.screen.get_rect().centery - self.screen.get_rect().centery/2)
 
         ## Placeholder for spawning enemies.
-        for i in range(0):
-            self.enemy = Enemy (self, self.screen.get_rect().centerx, self.screen.get_rect().centery + randint(-75,75) - 300,"" )
 
-        crow = Boss(self,self.screen.get_rect().centerx, self.screen.get_rect().centery,CROW)
+
+
+        
+
+
 
         pg.mixer.music.load(self.background_music)
         pg.mixer.music.play(loops=-1)
@@ -156,7 +160,17 @@ class Game:
         self.all_sprites.update()
         self.all_coins.update()
         self.fire.update(self.dt)
+        if self.enemies_left <= 0:
+            current_level = LEVELS[1][1]
+            for enemy in current_level:
+                for i in range(current_level[enemy]):
+                    self.enemies_left += 1
+                    if enemy == "FAIRY":
+                        self.enemy = Enemy (self, self.screen.get_rect().centerx, self.screen.get_rect().centery + randint(-75,75) - 300,"" )
+                    if enemy =="CROW":
+                        crow = Boss(self,self.screen.get_rect().centerx, self.screen.get_rect().centery,CROW)
 
+                        
     # Draw the current screen
     def draw(self):
         self.screen.fill(BLACK)
