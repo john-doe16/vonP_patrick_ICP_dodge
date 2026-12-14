@@ -177,12 +177,12 @@ class Game:
             self.enemies_left = self.enemy[1]
             self.enemies_to_spawn = self.enemy[1]
             self.spawn_timer = 0
-            print(self.enemy_ind)
             self.enemy_ind += 1
 
         if self.enemies_to_spawn > 0:
             self.spawn_timer -= self.dt
             if self.spawn_timer <= 0:
+            
                 if self.enemy[0] == "FAIRY":
                     Enemy(self, self.screen.get_rect().centerx, self.screen.get_rect().centery - 100, FAIRY)
                 elif self.enemy[0] == "EYEMAN":
@@ -191,7 +191,6 @@ class Game:
                     Boss(self, self.screen.get_rect().centerx, self.screen.get_rect().centery, CROW)
                 self.enemies_to_spawn -= 1
                 self.spawn_timer = 1
-            
 
                         
     # Draw the current screen

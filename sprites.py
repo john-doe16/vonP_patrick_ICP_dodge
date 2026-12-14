@@ -478,6 +478,7 @@ class Enemy(Sprite):
 
         self.vel = vec(0,0)
         self.pos = vec(x,y)
+        self.did_effect = False
 
         self.hit_rect = ENEMY_HIT_RECT.copy()
         # self.hit_rect.width = max(1, round(self.hit_rect.width * self.scale))
@@ -551,6 +552,14 @@ class Enemy(Sprite):
         collide_with_walls(self, self.game.all_walls, 'y')
 
         self.rect.center = self.hit_rect.center
+
+        if not self.did_effect:
+            params = PARTICLE_DEFS["Expand"].copy()
+            params["Size"] = 2.6
+            params["Image"] = "SpellCircle.png"
+            params["Lifetime"] = 2
+            Particle(self.game,self.rect.x,self.rect.y,params)
+            self.did_effect = True
 
 
 # Basic Player Projectile code
