@@ -27,6 +27,7 @@ from EnemyDefs import *
 from utils import *
 from fire import Fire
 from levels import *
+from EnemyDefs import *
 
 # The Game class is a blueprint for the entire game.
 class Game:
@@ -46,6 +47,12 @@ class Game:
         self.highscore = 0
         self.coins = 0
         self.enemies_left = 0
+        self.enemies_to_spawn = 0
+        self.spawn_timer = 0
+        self.enemy_ind = 0
+        self.enemy = 0
+        self.current_level = LEVELS[1][1]
+        self.current_ind = 1
 
         self.dt = self.clock.tick(FPS) / 1000
         self.font_name = pg.font.match_font('arial')
@@ -160,15 +167,31 @@ class Game:
         self.all_sprites.update()
         self.all_coins.update()
         self.fire.update(self.dt)
+    
         if self.enemies_left <= 0:
-            current_level = LEVELS[1][1]
-            for enemy in current_level:
-                for i in range(current_level[enemy]):
-                    self.enemies_left += 1
-                    if enemy == "FAIRY":
-                        self.enemy = Enemy (self, self.screen.get_rect().centerx, self.screen.get_rect().centery + randint(-75,75) - 300,"" )
-                    if enemy =="CROW":
-                        crow = Boss(self,self.screen.get_rect().centerx, self.screen.get_rect().centery,CROW)
+            if self.enemy_ind > len(self.current_level) - 1:
+                self.current_ind += 1
+                self.enemy_ind = 0
+                self.current_level = LEVELS[1][self.current_ind]
+            self.enemy = self.current_level[self.enemy_ind]
+            self.enemies_left = self.enemy[1]
+            self.enemies_to_spawn = self.enemy[1]
+            self.spawn_timer = 0
+            print(self.enemy_ind)
+            self.enemy_ind += 1
+
+        if self.enemies_to_spawn > 0:
+            self.spawn_timer -= self.dt
+            if self.spawn_timer <= 0:
+                if self.enemy[0] == "FAIRY":
+                    Enemy(self, self.screen.get_rect().centerx, self.screen.get_rect().centery - 100, FAIRY)
+                elif self.enemy[0] == "EYEMAN":
+                    Enemy(self, self.screen.get_rect().centerx, self.screen.get_rect().centery - 100, EYEMAN)
+                elif self.enemy[0] == "CROW":
+                    Boss(self, self.screen.get_rect().centerx, self.screen.get_rect().centery, CROW)
+                self.enemies_to_spawn -= 1
+                self.spawn_timer = 1
+            
 
                         
     # Draw the current screen

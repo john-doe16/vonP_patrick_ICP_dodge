@@ -3,9 +3,29 @@ FAIRY = {
     "Speed" : 5,
     "Damage" : 10,
     "Amount" : 20,
-    "Pattern" : "Circle",
+    "Pattern" : "Figure8",
+    "PatternSpeed" : 1,
     "ShotPattern" : "Fan",
-    "Projectile" : "Basic"
+    "ShotArgs" : {"count": 5, "speed": 150, "spread": 60},
+    "ShotInterval" : 1300,
+    "Projectile" : "Basic",
+    "Sprite" : "enemy_sprite_sheet.png",
+    "DrawSize" : 1,
+}
+
+EYEMAN = {
+    "Health" : 100,
+    "Speed" : 5,
+    "Damage" : 10,
+    "Amount" : 20,
+    "Pattern" : "Figure8",
+    "PatternSpeed" : 0.6,
+    "ShotPattern" : "AimedVolley",
+    "ShotArgs" : {"count": 5, "speed": 140, "spread": 20, "delay": 100},
+    "ShotInterval" : 1800,
+    "Projectile" : "Basic",
+    "Sprite" : "Beholder.png",
+    "DrawSize" : 1.5
 }
 
 CROW = {

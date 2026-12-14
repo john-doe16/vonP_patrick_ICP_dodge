@@ -2,7 +2,6 @@ from settings import *
 from utils import *
 import pygame as pg
 import math
-from math import floor
 from pygame.sprite import Sprite
 from os import path
 from random import randint
@@ -440,8 +439,9 @@ class Enemy(Sprite):
     SCALE = 1.0
 
     def __init__ (self, game,x,y,enemy_def):
-
         self.game = game
+        self.center = vec(x, y)
+        self.t = 0
         #provides us with raster images for use in animation
 
         self.groups = game.all_sprites
@@ -451,20 +451,29 @@ class Enemy(Sprite):
         # Sprite and size defs
 
         # Create the sprite.
-        self.spritesheet, self.original_image, self.image, self.rect = create_sprite(self.game,self.SCALE,"enemy_sprite_sheet.png")
+        self.SCALE = enemy_def["DrawSize"]
+        self.spritesheet, self.original_image, self.image, self.rect = create_sprite(self.game,self.SCALE,enemy_def["Sprite"])
 
         self.x = x
         self.y = y
 
         self.age = 0
         self.current_frame = 0
-        self.shoot_cooldown = Cooldown(50)
-        self.last_shot = floor(pg.time.get_ticks() / 50)
-        self.movement_cooldown = Cooldown(1)
-        self.movement_cooldown.ticking()
-        self.movement_cooldown.event_time = self.movement_cooldown.current_time
+        self.pattern = PATTERNS[enemy_def["Pattern"]]
+        self.pattern_args = enemy_def.get("PatternArgs", {})
+        self.pattern_speed = enemy_def.get("PatternSpeed", 1)
 
-        self.health = 100
+        self.shot_name = enemy_def["ShotPattern"]
+        self.shot_pattern = SHOT_PATTERNS[self.shot_name]
+        self.volley = 0
+        self.shot_queue = []
+        self.shot_args = enemy_def.get("ShotArgs", {})
+        self.shot_interval = enemy_def["ShotInterval"]
+
+        self.shoot_cooldown = Cooldown(1)
+        self.last_shot = pg.time.get_ticks()
+
+        self.health = enemy_def["Health"]
         self.hit_effect = False
 
         self.vel = vec(0,0)
@@ -475,8 +484,6 @@ class Enemy(Sprite):
         # self.hit_rect.height = max(1, round(self.hit_rect.height * self.scale))
 
         self.last_update = 0
-        self.pattern_off = randint(-500, 500)
-        self.base_y = y
 
     def die(self):
         Particle(self.game,self.rect.centerx,self.rect.centery,PARTICLE_DEFS["Expand"])
@@ -498,25 +505,37 @@ class Enemy(Sprite):
         if self.health <= 0:
             self.die()
 
-    # Moves based off a sin wave
-    def move_pattern(self):
-        self.movement_cooldown.ticking()
-        pattern_time = self.movement_cooldown.delta / 4000 + self.pattern_off
-        self.pos.x = self.game.width / 2 + (self.game.width / 2 - TILESIZE) * math.sin(pattern_time * 1.2)
-        BOB_AMPLITUDE = 20   # pixels up/down
-        BOB_SPEED = 4        # higher = faster bobbing
-        self.pos.y = self.base_y + BOB_AMPLITUDE * math.sin(pattern_time * BOB_SPEED)
+    ## Prompted AI to migrate existing boss attack patterns to enemy
+    def shoot(self):
+        self.shoot_cooldown.ticking()
+        if self.shoot_cooldown.current_time - self.last_shot >= self.shot_interval:
+            args = self.shot_args.copy()
+
+            if self.shot_name in ("AimedFan", "AimedVolley"):
+                to_player = self.game.player.pos - self.pos
+                args["aim"] = math.degrees(math.atan2(to_player.y, to_player.x))
+            if self.shot_name in ("Spiral", "AlternatingFan"):
+                args["volley"] = self.volley
+
+            for angle, speed, *delay in self.shot_pattern(**args):
+                wait = delay[0] if delay else 0
+                self.shot_queue.append((self.shoot_cooldown.current_time + wait, angle, speed))
+            self.volley += 1
+            self.last_shot = self.shoot_cooldown.current_time
+
+        for shot in self.shot_queue.copy():
+            fire_time, angle, speed = shot
+            if self.shoot_cooldown.current_time >= fire_time:
+                EnemyProjectile(self.game, self.pos.x, self.pos.y, angle, speed)
+                self.shot_queue.remove(shot)
 
     def update(self):
-        self.move_pattern()
+        self.t += self.game.dt * self.pattern_speed
+        self.pos = self.center - vec(0, self.center.y / 2) + self.pattern(self.t, **self.pattern_args)
+        self.rect.center = self.pos
+        self.hit_rect.center = self.rect.center
         self.age += 1
-        self.shoot_cooldown.ticking()
-
-        if self.shoot_cooldown.current_time - self.last_shot >= 150 + randint(-50, 50):
-            for i in range(20):
-                proj = EnemyProjectile(self.game,self.pos.x,self.pos.y ,45+i*18,150)
-
-            self.last_shot = self.shoot_cooldown.current_time
+        self.shoot()
 
         if self.hit_effect:
             if pg.time.get_ticks() - self.hit_time >= 150:
