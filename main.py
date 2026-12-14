@@ -49,10 +49,13 @@ class Game:
         self.enemies_left = 0
         self.enemies_to_spawn = 0
         self.spawn_timer = 0
+        self.level_timer = 0
         self.enemy_ind = 0
         self.enemy = 0
-        self.current_level = LEVELS[1][1]
-        self.current_ind = 1
+        self.levels = list(LEVELS[1].values())
+        self.current_ind = 0
+        self.current_level = self.levels[self.current_ind]
+        self.levels_complete = False
 
         self.dt = self.clock.tick(FPS) / 1000
         self.font_name = pg.font.match_font('arial')
@@ -167,13 +170,26 @@ class Game:
         self.all_sprites.update()
         self.all_coins.update()
         self.fire.update(self.dt)
-    
+
+        if self.levels_complete:
+            return
+
+        if self.level_timer > 0:
+            self.level_timer = max(0, self.level_timer - self.dt)
+            if self.level_timer > 0:
+                return
+
         if self.enemies_left <= 0:
-            if self.enemy_ind > len(self.current_level) - 1:
+            if self.enemy_ind >= len(self.current_level):
                 self.current_ind += 1
                 self.enemy_ind = 0
-                self.current_level = LEVELS[1][self.current_ind]
-            self.enemy = self.current_level[self.enemy_ind]
+                if self.current_ind >= len(self.levels):
+                    self.levels_complete = True
+                    return
+                self.current_level = self.levels[self.current_ind]
+                self.level_timer = 1
+                return
+            self.enemy = list(self.current_level.values())[self.enemy_ind]
             self.enemies_left = self.enemy[1]
             self.enemies_to_spawn = self.enemy[1]
             self.spawn_timer = 0
@@ -182,7 +198,6 @@ class Game:
         if self.enemies_to_spawn > 0:
             self.spawn_timer -= self.dt
             if self.spawn_timer <= 0:
-            
                 if self.enemy[0] == "FAIRY":
                     Enemy(self, self.screen.get_rect().centerx, self.screen.get_rect().centery - 100, FAIRY)
                 elif self.enemy[0] == "EYEMAN":
@@ -204,6 +219,8 @@ class Game:
         self.draw_text("FPS: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/ 2, HEIGHT / 4)
         self.draw_text(f"Points: {self.coins}", 24, WHITE, WIDTH/ 2, HEIGHT / 9)
         self.draw_text(f"Highscore: {self.highscore}", 24, WHITE, WIDTH/ 2, HEIGHT / 13)
+        if self.levels_complete:
+            self.draw_text("All levels complete!", 24, WHITE, WIDTH / 2, HEIGHT / 2)
         
         pg.display.flip()
 

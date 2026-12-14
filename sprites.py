@@ -67,7 +67,8 @@ class Particle(Sprite):
     LIFETIME = 0.5
 
     # Custom function designed to interpolate values from one to another based off a lifetime
-    def tween(self, start, end, age, lifetime):
+    @staticmethod
+    def tween(start, end, age, lifetime):
         t = min(age / lifetime, 1)
         return start + (end - start) * t
 
@@ -458,6 +459,9 @@ class Enemy(Sprite):
         self.y = y
 
         self.age = 0
+        self.fade_age = 0
+        self.fade_duration = 0.5
+        self.image.set_alpha(0)
         self.current_frame = 0
         self.pattern = PATTERNS[enemy_def["Pattern"]]
         self.pattern_args = enemy_def.get("PatternArgs", {})
@@ -543,6 +547,9 @@ class Enemy(Sprite):
                 self.image = self.original_image.copy()
                 self.hit_effect = False
                 self.image.set_colorkey(BLACK)
+
+        self.fade_age = min(self.fade_age + self.game.dt, self.fade_duration)
+        self.image.set_alpha(Particle.tween(0, 255, self.fade_age, self.fade_duration))
 
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
