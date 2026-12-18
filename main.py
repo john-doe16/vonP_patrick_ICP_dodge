@@ -114,7 +114,7 @@ class Game:
         SCALE = 8
         self.fire = Fire(self.width // SCALE, self.height // SCALE, SCALE, reach=0.9)
 
-        self.player = Player( self, self.screen.get_rect().centerx, self.screen.get_rect().centery - self.screen.get_rect().centery/2)
+        self.player = Player( self, self.screen.get_rect().centerx, self.screen.get_rect().centery - self.screen.get_rect().centery/4)
 
         ## Placeholder for spawning enemies.
 
@@ -166,7 +166,7 @@ class Game:
                 self.quit()
 
     # Update all sprites.
-    def update(self):
+    def update(self):  
         self.all_sprites.update()
         self.all_coins.update()
         self.fire.update(self.dt)
@@ -202,8 +202,12 @@ class Game:
                     Enemy(self, self.screen.get_rect().centerx, self.screen.get_rect().centery - 100, FAIRY)
                 elif self.enemy[0] == "EYEMAN":
                     Enemy(self, self.screen.get_rect().centerx, self.screen.get_rect().centery - 100, EYEMAN)
+                elif self.enemy[0] == "SMALLE":
+                    Enemy(self, self.screen.get_rect().centerx, self.screen.get_rect().centery - 100, SMALLE)
                 elif self.enemy[0] == "CROW":
                     Boss(self, self.screen.get_rect().centerx, self.screen.get_rect().centery, CROW)
+                elif self.enemy[0] == "BALLMAN":
+                    Boss(self, self.screen.get_rect().centerx, self.screen.get_rect().centery, BALLMAN)
                 self.enemies_to_spawn -= 1
                 self.spawn_timer = 1
 
@@ -219,8 +223,9 @@ class Game:
         self.draw_text("FPS: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/ 2, HEIGHT / 4)
         self.draw_text(f"Points: {self.coins}", 24, WHITE, WIDTH/ 2, HEIGHT / 9)
         self.draw_text(f"Highscore: {self.highscore}", 24, WHITE, WIDTH/ 2, HEIGHT / 13)
+        self.draw_text(f"Arrow Keys to move, Z to shoot", 24, WHITE, WIDTH/ 2, HEIGHT / 23)
         if self.levels_complete:
-            self.draw_text("All levels complete!", 24, WHITE, WIDTH / 2, HEIGHT / 2)
+            self.draw_text("You won!", 24, WHITE, WIDTH / 2, HEIGHT / 2)
         
         pg.display.flip()
 

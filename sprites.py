@@ -345,7 +345,7 @@ class Boss(Sprite):
         Sprite.__init__(self, self.groups)
 
         # Define boss sprites.
-        self.spritesheet, self.original_image, self.image, self.rect = create_sprite(self.game,self.SCALE,"crow.png")
+        self.spritesheet, self.original_image, self.image, self.rect = create_sprite(self.game,self.SCALE,boss_type["Sprite"])
 
         self.pos = vec(x, y)
         self.vel = vec(0, 0)
@@ -392,7 +392,7 @@ class Boss(Sprite):
         for shot in self.shot_queue.copy():
             fire_time, angle, speed = shot
             if self.shoot_cooldown.current_time >= fire_time:
-                EnemyProjectile(self.game, self.pos.x, self.pos.y, angle, speed,"Projectile2.png",.8)
+                EnemyProjectile(self.game, self.pos.x, self.pos.y, angle, speed,self.boss_type["BulletSprite"],.8)
                 self.shot_queue.remove(shot)
 
 
@@ -568,7 +568,6 @@ class Enemy(Sprite):
             Particle(self.game,self.rect.x,self.rect.y,params)
             self.did_effect = True
 
-
 # Basic Player Projectile code
 class PlayerProjectile(Sprite):
     SCALE = 0.8
@@ -638,13 +637,13 @@ class Heart(Sprite):
 
 
         self.x, self.y = x,y
-
         self.rect.x = self.x
         self.rect.y = self.y
 
 
     def update (self):
         pass
+
 
 # Prolly change later, basic code for enemy projects.
 class EnemyProjectile(Sprite):
